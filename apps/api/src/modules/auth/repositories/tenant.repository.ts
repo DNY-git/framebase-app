@@ -75,6 +75,10 @@ export class TenantRepository {
     return docs.map((doc) => this.toDomain(doc));
   }
 
+  async deleteById(id: string): Promise<void> {
+    await this.model.findByIdAndDelete(id).exec();
+  }
+
   protected toDomain(doc: TenantDocument): TenantDomain {
     return {
       id: doc._id.toString(),

@@ -8,6 +8,7 @@
  *  - sendInvitationEmail and sendPasswordResetEmail delegate to sendMail
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AppConfig } from '../../config/configuration';
 
@@ -42,10 +43,7 @@ describe('MailerService', () => {
 
   describe('when RESEND_API_KEY is not set', () => {
     it('reports not_configured and logs a warning', async () => {
-      const loggerWarn = vi.spyOn(
-        require('@nestjs/common').Logger.prototype,
-        'warn',
-      );
+      const loggerWarn = vi.spyOn(Logger.prototype, 'warn');
       const service = new MailerService(mockConfigService());
 
       expect(service.isConfigured).toBe(false);

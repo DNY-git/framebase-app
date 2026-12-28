@@ -21,6 +21,7 @@ import { SubmitJobDto } from './dto/submit-job.dto';
 import { FeedbackDto } from './dto/feedback.dto';
 import { InventoryService } from '../inventory/inventory.service';
 import { ProjectRepository } from '../projects/repositories/project.repository';
+import { AuthorizationService } from '../../common/authorization/authorization.service';
 import type { AppConfig } from '../../config/configuration';
 
 const GROUNDING_MONTHS = 6;
@@ -38,9 +39,10 @@ export class AiService {
     @Inject(AiFeedbackRepository) private readonly feedbackRepo: AiFeedbackRepository,
     @Inject('AI_PROVIDER') private readonly aiProvider: IAIProvider,
     @Inject(ConfigService) private readonly config: ConfigService<AppConfig>,
-    // Optional so existing unit tests without inventory/projects providers still compile.
+    // Optional so existing unit tests without inventory/projects/authz providers still compile.
     @Optional() @Inject(InventoryService) private readonly inventoryService?: InventoryService,
     @Optional() @Inject(ProjectRepository) private readonly projectRepo?: ProjectRepository,
+    @Optional() @Inject(AuthorizationService) private readonly authzService?: AuthorizationService,
   ) {}
 
   // ====== Query ======
@@ -110,10 +112,23 @@ export class AiService {
     try {
       const now = new Date();
       const trendStart = new Date(now.getFullYear(), now.getMonth() - (GROUNDING_MONTHS - 1), 1);
-      const [spendRows, projectsResult] = await Promise.all([
+      const accessibleProjectIds = this.authzService
+        ? await this.authzService.accessibleProjectIds(auth.tenantId, auth.userId, auth.role)
+        : null;
+
+      const projectFilter: Record<string, unknown> =
+        accessibleProjectIds !== null ? { _id: { $in: accessibleProjectIds } } : {};
+
+      const [rawSpendRows, projectsResult] = await Promise.all([
         this.inventoryService.sumCostCentsByProjectAndMonth(auth, { since: trendStart }),
-        this.projectRepo.find(auth.tenantId, {}, { page: 1, perPage: 200 }),
+        accessibleProjectIds !== null && accessibleProjectIds.length === 0
+          ? Promise.resolve({ items: [] })
+          : this.projectRepo.find(auth.tenantId, projectFilter, { page: 1, perPage: 200 }),
       ]);
+      const accessibleSet = accessibleProjectIds !== null ? new Set(accessibleProjectIds) : null;
+      const spendRows = accessibleSet
+        ? rawSpendRows.filter((r) => r.projectId !== null && accessibleSet.has(r.projectId))
+        : rawSpendRows;
       const projects = projectsResult.items;
 
       const totalSpent = spendRows.reduce((sum, r) => sum + r.total, 0);

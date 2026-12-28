@@ -15,7 +15,7 @@ export class NotificationsController {
   // ====== Notifications ======
 
   @Post()
-  @Roles(Role.ADMIN, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROJECT_MANAGER)
   @HttpCode(HttpStatus.CREATED)
   async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateNotificationDto) {
     const notification = await this.notificationsService.create(user, dto);

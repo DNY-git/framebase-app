@@ -44,8 +44,8 @@ export class EquipmentAssignmentRepository extends BaseRepository<
       equipmentId: data.equipmentId,
       projectId: data.projectId,
       operatorId: data.operatorId,
-      startDate: data.startDate,
-      endDate: data.endDate,
+      startDate: new Date(data.startDate),
+      endDate: data.endDate ? new Date(data.endDate) : undefined,
       active: true,
     };
   }

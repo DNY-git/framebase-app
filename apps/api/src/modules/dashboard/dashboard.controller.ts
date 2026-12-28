@@ -1,12 +1,20 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 import { CurrentUser, CurrentTenant } from '../../common/decorators/current-user.decorator';
-import type { DashboardOverview } from '@constructtrack/types';
+import type { DashboardOverview, RegionalSpend } from '@constructtrack/types';
 import type { AuthenticatedUser } from '../../common/decorators/authenticated-user.interface';
 
 @Controller('dashboard')
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
+
+  @Get('regional-spend')
+  getRegionalSpend(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentTenant() tenantId: string,
+  ): Promise<RegionalSpend[]> {
+    return this.dashboardService.getRegionalSpend({ ...user, tenantId });
+  }
 
   @Get('overview')
   async getOverview(

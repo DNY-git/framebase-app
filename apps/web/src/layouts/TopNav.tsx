@@ -1,4 +1,5 @@
-import { Bot, Menu } from '../shared/components/icons';
+import { Menu, Sparkles } from 'lucide-react';
+import { WorkspaceSearch } from './WorkspaceSearch';
 import { NotificationBell } from '../shared/components/NotificationBell';
 import { UserProfileMenu } from '../shared/components/UserProfileMenu';
 import { usePageTitleStore } from '../stores/page-title-store';
@@ -11,7 +12,7 @@ export function TopNav() {
   const pageTitle = usePageTitleStore((s) => s.pageTitle);
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-4 bg-background/80 px-4 backdrop-blur-sm lg:px-6">
+    <header className="workspace-bar">
       <button
         onClick={toggleMobile}
         aria-label="Toggle navigation"
@@ -30,12 +31,13 @@ export function TopNav() {
       )}
 
       <div className="ml-auto flex items-center gap-2">
+        <WorkspaceSearch />
         <button
           onClick={togglePanel}
           aria-label="Open AI Assistant"
           className="flex h-9 w-9 items-center justify-center rounded-lg text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
         >
-          <Bot className="h-5 w-5" />
+          <Sparkles size={19} />
         </button>
         <NotificationBell />
         <UserProfileMenu />

@@ -156,6 +156,7 @@ export class AuthService {
         name: dto.name,
       });
     } catch (err: unknown) {
+      await this.tenantRepository.deleteById?.(tenant.id).catch(() => {});
       // MongoDB duplicate-key error (code 11000) means the email was
       // inserted by a concurrent request between the (now-removed)
       // existsByEmail check and this create.
@@ -274,6 +275,7 @@ export class AuthService {
             avatarUrl: profile.avatarUrl,
           });
         } catch (err: unknown) {
+          await this.tenantRepository.deleteById?.(tenant.id).catch(() => {});
           if (typeof err === 'object' && err !== null && (err as { code?: number }).code === 11000) {
             throw new DomainException(ErrorCode.AUTH_GOOGLE_EMAIL_REQUIRED, HttpStatus.CONFLICT, 'An account with this email already exists. Sign in with email and password instead.');
           }

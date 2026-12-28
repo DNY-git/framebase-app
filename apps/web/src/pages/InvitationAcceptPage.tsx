@@ -114,7 +114,7 @@ export function InvitationAcceptPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="account-screen flex min-h-screen items-center justify-center bg-background p-4">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
     );
@@ -124,7 +124,7 @@ export function InvitationAcceptPage() {
     // Dedicated expired state — distinct from revoked / not-found.
     if (loadErrorCode === 'INVITATION_EXPIRED') {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-background p-4">
+        <div className="account-screen flex min-h-screen items-center justify-center bg-background p-4">
           <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 text-center shadow-sm">
             <Clock className="mx-auto h-10 w-10 text-warning" />
             <h1 className="mt-4 text-lg font-bold text-foreground">This invite has expired</h1>
@@ -140,7 +140,7 @@ export function InvitationAcceptPage() {
       );
     }
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="account-screen flex min-h-screen items-center justify-center bg-background p-4">
         <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 text-center shadow-sm">
           <AlertCircle className="mx-auto h-10 w-10 text-danger" />
           <h1 className="mt-4 text-lg font-bold text-foreground">Invitation unavailable</h1>
@@ -155,7 +155,7 @@ export function InvitationAcceptPage() {
 
   if (accepted) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="account-screen flex min-h-screen items-center justify-center bg-background p-4">
         <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 text-center shadow-sm">
           <CheckCircle className="mx-auto h-10 w-10 text-success" />
           <h1 className="mt-4 text-lg font-bold text-foreground">You're in!</h1>
@@ -177,11 +177,11 @@ export function InvitationAcceptPage() {
     isAuthenticated && user?.email?.toLowerCase() === info?.email?.toLowerCase();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="account-screen flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
           <div className="mb-3 flex justify-center">
-            <Logo className="h-10 w-auto" />
+            <a href="/" aria-label="FrameBase home"><Logo /></a>
           </div>
           <h1 className="text-xl font-bold text-foreground">You've been invited</h1>
         </div>

@@ -121,7 +121,7 @@ export function NotificationBell() {
 
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-[26rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-surface shadow-2xl">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div className="flex items-center justify-between px-4 py-3">
             <span className="text-sm font-semibold text-foreground">Notifications</span>
             {count > 0 && (
               <button
@@ -145,7 +145,7 @@ export function NotificationBell() {
                 <button
                   key={n.id}
                   onClick={() => !n.readAt && handleMarkRead(n.id)}
-                  className={`flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-0 hover:bg-surface-muted/60 ${
+                  className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-muted/60 ${
                     !n.readAt ? 'bg-primary/5' : ''
                   }`}
                 >

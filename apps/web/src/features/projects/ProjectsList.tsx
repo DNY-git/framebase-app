@@ -311,15 +311,15 @@ export function ProjectsList() {
           </div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-            <table className="w-full table-fixed text-sm">
+            <table className="record-list project-list w-full text-sm">
               <colgroup>
-                <col className="w-[26%]" />
+                <col className="w-[22%]" />
                 <col className="w-[12%]" />
                 <col className="w-[18%]" />
                 <col className="w-[12%]" />
                 <col className="w-[12%]" />
-                <col className="w-[10%]" />
-                <col className="w-[10%]" />
+                <col className="w-[12%]" />
+                <col className="w-[12%]" />
               </colgroup>
               <thead>
                 <tr className="border-b border-border bg-surface-muted/60 text-left">
@@ -359,7 +359,7 @@ export function ProjectsList() {
                       onClick={() => setPreviewProject(project)}
                       className={`group cursor-pointer transition-colors hover:bg-surface-muted/50 ${previewProject?.id === project.id ? 'bg-primary/5' : ''}`}
                     >
-                      <td className="px-4 py-3">
+                      <td data-label="Project" className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span
                             className={`h-2.5 w-2.5 shrink-0 rounded-full ${
@@ -371,7 +371,7 @@ export function ProjectsList() {
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); setPreviewProject(project); }}
-                              className="block truncate text-left font-medium text-foreground transition-colors group-hover:text-primary"
+                              className="block max-w-full truncate text-left font-medium text-foreground transition-colors group-hover:text-primary"
                             >
                               {project.name}
                             </button>
@@ -379,8 +379,8 @@ export function ProjectsList() {
                           </div>
                         </div>
                       </td>
-                      <td className="truncate px-4 py-3 text-foreground-muted">{project.location ?? '—'}</td>
-                      <td className="px-4 py-3">
+                      <td data-label="Location" className="truncate px-4 py-3 text-foreground-muted">{project.location ?? '—'}</td>
+                      <td data-label="Manager" className="px-4 py-3">
                         {managerEntry ? (
                           <div className="flex items-center gap-2">
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xs font-semibold text-primary">
@@ -405,7 +405,7 @@ export function ProjectsList() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Status" className="px-4 py-3">
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
                             STATUS_STYLES[statusValue] ?? 'bg-foreground-muted text-white'
@@ -414,9 +414,9 @@ export function ProjectsList() {
                           {statusValue.replace(/_/g, ' ')}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-foreground money">{formatBudget(project.budgetCents)}</td>
-                      <td className="px-4 py-3 whitespace-nowrap text-foreground-muted">{formatDate(project.startDate)}</td>
-                       <td className="px-4 py-3 whitespace-nowrap text-foreground-muted">{formatDate(project.endDate)}</td>
+                      <td data-label="Budget" className="px-4 py-3 text-right tabular-nums text-foreground money">{formatBudget(project.budgetCents)}</td>
+                      <td data-label="Start" className="px-4 py-3 whitespace-nowrap text-foreground-muted">{formatDate(project.startDate)}</td>
+                       <td data-label="End" className="px-4 py-3 whitespace-nowrap text-foreground-muted">{formatDate(project.endDate)}</td>
                      </tr>
                   );
                 })}

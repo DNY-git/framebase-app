@@ -32,6 +32,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { Role, TenantId, EntityId } from '@constructtrack/types';
 import type { AuthenticatedUser } from '../../common/decorators/authenticated-user.interface';
 import { parsePagination, formatPaginatedResponse } from '../../common/utils/pagination.util';
+import { escapeRegExp } from '../../common/utils/regex.util';
 
 @Controller('projects')
 export class ProjectsController {
@@ -42,7 +43,7 @@ export class ProjectsController {
   ) {}
 
   @Post()
-  @Roles(Role.ADMIN, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROJECT_MANAGER)
   @HttpCode(HttpStatus.CREATED)
   async create(
     @CurrentTenant() tenantId: TenantId,
@@ -66,9 +67,10 @@ export class ProjectsController {
     const filter: Record<string, unknown> = {};
     if (status) filter.status = status;
     if (search) {
+      const safe = escapeRegExp(search);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { code: { $regex: search, $options: 'i' } },
+        { name: { $regex: safe, $options: 'i' } },
+        { code: { $regex: safe, $options: 'i' } },
       ];
     }
 
@@ -87,7 +89,7 @@ export class ProjectsController {
   }
 
   @Patch(':id')
-  @Roles(Role.ADMIN, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROJECT_MANAGER)
   async update(
     @CurrentTenant() tenantId: TenantId,
     @CurrentUser() user: AuthenticatedUser,
@@ -99,7 +101,7 @@ export class ProjectsController {
   }
 
   @Delete(':id')
-  @Roles(Role.ADMIN)
+  @Roles(Role.OWNER, Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(
     @CurrentTenant() tenantId: TenantId,
@@ -141,7 +143,7 @@ export class ProjectsController {
   }
 
   @Post(':projectId/members')
-  @Roles(Role.ADMIN, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROJECT_MANAGER)
   @HttpCode(HttpStatus.CREATED)
   async addMember(
     @CurrentTenant() tenantId: TenantId,
@@ -159,7 +161,7 @@ export class ProjectsController {
   }
 
   @Patch(':projectId/members/:userId')
-  @Roles(Role.ADMIN, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROJECT_MANAGER)
   async updateMemberRole(
     @CurrentTenant() tenantId: TenantId,
     @CurrentUser() user: AuthenticatedUser,
@@ -177,7 +179,7 @@ export class ProjectsController {
   }
 
   @Delete(':projectId/members/:userId')
-  @Roles(Role.ADMIN, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROJECT_MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeMember(
     @CurrentTenant() tenantId: TenantId,

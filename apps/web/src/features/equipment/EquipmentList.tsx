@@ -147,7 +147,7 @@ export function EquipmentList() {
       ) : (
         <ContentCard className="overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
+            <table className="record-list w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-border bg-surface-muted/60 text-left">
                   {TABLE_HEADERS.map((header) => (
@@ -167,7 +167,7 @@ export function EquipmentList() {
                       onClick={() => navigate(`/equipment/${eq.id}`)}
                       className="cursor-pointer transition-colors hover:bg-surface-muted/50"
                     >
-                      <td className="px-4 py-3">
+                      <td data-label="Equipment" className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span
                             className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_DOT[eq.status] ?? 'bg-foreground-muted'}`}
@@ -179,8 +179,8 @@ export function EquipmentList() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-foreground">{eq.category}</td>
-                      <td className="px-4 py-3">
+                      <td data-label="Type" className="px-4 py-3 text-foreground">{eq.category}</td>
+                      <td data-label="Status" className="px-4 py-3">
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
                             STATUS_STYLES[eq.status] ?? 'bg-foreground-muted/10 text-foreground-muted'
@@ -189,10 +189,10 @@ export function EquipmentList() {
                           {eq.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-foreground-muted">
+                      <td data-label="Purchased" className="px-4 py-3 whitespace-nowrap text-foreground-muted">
                         {eq.purchaseDate ? formatDate(eq.purchaseDate) : '—'}
                       </td>
-                      <td className="px-4 py-3 tabular-nums text-foreground money">
+                      <td data-label="Cost" className="px-4 py-3 tabular-nums text-foreground money">
                         {typeof eq.purchaseCostCents === 'number' ? formatCurrency(eq.purchaseCostCents) : '—'}
                       </td>
                     </tr>

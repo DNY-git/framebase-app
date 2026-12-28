@@ -4,7 +4,7 @@ import { unwrapList, unwrapItem, formatDate } from '../../utils';
 import { authFetch } from '../../auth-fetch';
 import { FilterDropdown } from '../../shared/components/FilterDropdown';
 import { Skeleton } from '../../shared/components/Skeleton';
-import { Loader2 } from '../../shared/components/icons';
+import { ChevronLeft, ChevronRight, Loader2 } from '../../shared/components/icons';
 
 const TRANSACTION_TYPES = ['receive', 'consume', 'adjust', 'transfer'] as const;
 const ADD_NEW_MATERIAL = '__add_new__';
@@ -18,6 +18,7 @@ const TYPE_STYLES: Record<string, string> = {
 
 export function TransactionLedger() {
   const [transactions, setTransactions] = useState<InventoryTransactionDomain[]>([]);
+  const [meta, setMeta] = useState({ page: 1, totalPages: 0, totalItems: 0 });
   const [materials, setMaterials] = useState<MaterialDomain[]>([]);
   const [catalogItems, setCatalogItems] = useState<MaterialCatalogItemDomain[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -35,18 +36,26 @@ export function TransactionLedger() {
   const [formCostCents, setFormCostCents] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const loadTransactions = useCallback(async (page: number, signal?: AbortSignal) => {
+    const res = await authFetch(`/api/v1/inventory/transactions?page=${page}`, { signal });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json?.message ?? 'Failed to fetch transactions');
+    const rows = unwrapList<InventoryTransactionDomain>(json);
+    setTransactions(rows);
+    setMeta(json.meta ?? { page, totalPages: 1, totalItems: rows.length });
+  }, []);
+
   const fetchData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     const controller = new AbortController();
     try {
-      const [txRes, matRes, catRes] = await Promise.all([
-        authFetch('/api/v1/inventory/transactions', { signal: controller.signal }),
+      const [, matRes, catRes] = await Promise.all([
+        loadTransactions(1, controller.signal),
         authFetch('/api/v1/materials', { signal: controller.signal }),
         authFetch('/api/v1/materials/catalog', { signal: controller.signal }),
       ]);
-      const [txJson, matJson, catJson] = await Promise.all([
-        txRes.json().catch(() => null),
+      const [matJson, catJson] = await Promise.all([
         matRes.json().catch(() => null),
         catRes.json().catch(() => null),
       ]);
@@ -54,10 +63,8 @@ export function TransactionLedger() {
         (body && typeof body === 'object' && 'message' in body
           ? String((body as { message: unknown }).message)
           : null);
-      if (!txRes.ok) throw new Error(serverMessage(txJson) ?? 'Failed to fetch transactions');
       if (!matRes.ok) throw new Error(serverMessage(matJson) ?? 'Failed to fetch materials');
       if (!catRes.ok) throw new Error(serverMessage(catJson) ?? 'Failed to fetch material catalog');
-      setTransactions(unwrapList<InventoryTransactionDomain>(txJson ?? { data: [] }));
       setMaterials(unwrapList<MaterialDomain>(matJson ?? { data: [] }));
       setCatalogItems(unwrapList<MaterialCatalogItemDomain>(catJson ?? { data: [] }));
     } catch (err: unknown) {
@@ -67,7 +74,7 @@ export function TransactionLedger() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [loadTransactions]);
 
   /**
    * Resolves a selected catalog item to an existing Material by name, or
@@ -149,15 +156,15 @@ export function TransactionLedger() {
     fetchData();
   }, [fetchData]);
 
-  async function applyFilters() {
+  async function changePage(page: number) {
+    setError(null);
+    setIsLoading(true);
     try {
-      // Filters were removed — always load the full default list.
-      const res = await authFetch('/api/v1/inventory/transactions');
-      if (!res.ok) throw new Error('Failed to fetch transactions');
-      const json = await res.json();
-      setTransactions(unwrapList<InventoryTransactionDomain>(json));
+      await loadTransactions(page);
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -189,7 +196,7 @@ export function TransactionLedger() {
       setFormProjectId('');
       setFormNote('');
       setFormCostCents('');
-      await applyFilters();
+      await changePage(1);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -201,9 +208,32 @@ export function TransactionLedger() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Transaction Ledger</h1>
-        <p className="mt-1 text-sm text-foreground-muted">{transactions.length} transactions</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Transaction Ledger</h1>
+          <p className="mt-1 text-sm text-foreground-muted">{meta.totalItems.toLocaleString()} transactions</p>
+        </div>
+        {meta.totalPages > 1 && (
+          <nav aria-label="Transaction pages" className="flex items-center gap-3 text-sm">
+            <button
+              aria-label="Previous page"
+              disabled={isLoading || isSubmitting || meta.page <= 1}
+              onClick={() => void changePage(meta.page - 1)}
+              className="rounded-lg bg-surface p-2 shadow-sm disabled:opacity-40"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <span aria-live="polite">Page {meta.page} of {meta.totalPages}</span>
+            <button
+              aria-label="Next page"
+              disabled={isLoading || isSubmitting || meta.page >= meta.totalPages}
+              onClick={() => void changePage(meta.page + 1)}
+              className="rounded-lg bg-surface p-2 shadow-sm disabled:opacity-40"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </nav>
+        )}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
@@ -341,7 +371,7 @@ export function TransactionLedger() {
             </div>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isLoading}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-foreground transition-colors hover:bg-action/90 disabled:opacity-50"
             >
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}

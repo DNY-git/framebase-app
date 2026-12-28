@@ -100,7 +100,7 @@ export function UserProfileMenu() {
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-lg bg-surface shadow-lg">
           {user && (
-            <div className="border-b border-border px-4 py-3">
+            <div className="px-4 py-3">
               <p className="text-sm font-medium text-foreground">{user.name || 'User'}</p>
               <p className="text-xs text-foreground-muted">{user.email}</p>
               <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium uppercase text-primary">
@@ -110,13 +110,13 @@ export function UserProfileMenu() {
           )}
 
           {activeOrgName && (
-            <div className="flex items-center gap-2 border-b border-border px-4 py-2">
+            <div className="flex items-center gap-2 px-4 py-2">
               <span className="truncate text-xs font-medium text-foreground">{activeOrgName}</span>
             </div>
           )}
 
           {organizations && organizations.length > 1 && (
-            <div className="border-b border-border px-2 py-2">
+            <div className="px-2 py-2">
               <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wide text-foreground-muted">
                 Switch organization
               </p>
@@ -162,7 +162,7 @@ export function UserProfileMenu() {
               Organizations
             </Link>
           </div>
-          <div className="border-t border-border py-1">
+          <div className="py-1">
             <button
               onClick={handleLogout}
               className="flex w-full items-center gap-2 px-4 py-2 text-sm text-danger hover:bg-danger/5"

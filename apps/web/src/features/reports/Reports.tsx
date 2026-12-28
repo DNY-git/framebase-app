@@ -1,5 +1,5 @@
+import { PageLayout } from '../../shared/components/PageLayout';
 import { useState, useRef, useCallback, useEffect } from 'react';
-import type { FeatureCollection, Geometry } from 'geojson';
 import type { ReportTemplateDomain, ReportRunDomain } from '@constructtrack/types';
 import { authFetch } from '../../auth-fetch';
 import { useAuthStore } from '../../stores/auth-store';
@@ -7,9 +7,7 @@ import { FilterDropdown } from '@/shared/components/FilterDropdown';
 import { Skeleton } from '@/shared/components/Skeleton';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { StatusStatRow } from '@/components/ui/status-stat-row';
-import nigeriaGeoJson from '@/assets/nigeria-states.json';
 import { SimpleNigeriaMap } from './SimpleNigeriaMap';
-import type { ChoroplethFeatureProperties } from '@bklitui/ui/charts';
 import {
   FileText,
   Plus,
@@ -17,105 +15,11 @@ import {
   CheckCircle,
   Clock,
   AlertTriangle,
-  MapPin,
   Download,
   Trash,
   X,
   Filter,
 } from '../../shared/components/icons';
-
-type RegionFeatureCollection = FeatureCollection<
-  Geometry,
-  ChoroplethFeatureProperties & { value?: number }
->;
-
-/**
- * Regional spend choropleth — real D3.js + React map of Nigeria states.
- * Source: `so-dipe/GeoJSON` Nigeria states GeoJSON (MIT, 37 states incl. FCT) — `Nigeria and its States.geojson` with `properties.state` in caps (e.g. LAGOS, FCT, AKWA-IBOM).
- * Shades by project count per state (more projects → darker), using d3.scaleSequential + interpolateBlues. States with no projects use neutral surface-muted.
- */
-function RegionalSpendMap() {
-  const [features, setFeatures] = useState<RegionFeatureCollection | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      try {
-        // Aggregate project counts per region
-        const res = await authFetch('/api/v1/projects?perPage=100');
-        const body = await res.json().catch(() => null);
-        const projects: Array<{ region?: string }> = body?.data ?? body?.items ?? [];
-        const countByState = new Map<string, number>();
-        for (const p of projects) {
-          if (!p.region) continue;
-          const key = String(p.region).toUpperCase().trim();
-          countByState.set(key, (countByState.get(key) ?? 0) + 1);
-        }
-
-        // Load GeoJSON and inject counts
-        const geo = (nigeriaGeoJson as unknown as { features: Array<{ properties: Record<string, unknown>; geometry: Geometry }> });
-        const enriched: RegionFeatureCollection = {
-          type: 'FeatureCollection',
-          features: geo.features.map((f) => {
-            const state = String((f.properties as Record<string, unknown>).state ?? '').toUpperCase();
-            const count = countByState.get(state) ?? 0;
-            return {
-              ...f,
-              properties: { ...(f.properties as Record<string, unknown>), value: count, state },
-            } as unknown as FeatureCollection<Geometry, ChoroplethFeatureProperties & { value?: number }>['features'][number];
-          }),
-        } as RegionFeatureCollection;
-
-        if (!cancelled) {
-          // If no project has region, still render map with neutral colors (not empty)
-          setFeatures(enriched);
-        }
-      } catch {
-        if (!cancelled) setFeatures(null);
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-    void load();
-    return () => { cancelled = true; };
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="flex h-72 items-center justify-center rounded-lg border border-border bg-surface-muted/30">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-primary" />
-      </div>
-    );
-  }
-
-  if (!features || features.features.length === 0) {
-    return (
-      <div className="flex h-72 flex-col items-center justify-center rounded-lg border border-border bg-surface-muted/30 px-6 text-center">
-        <MapPin className="mb-2 h-8 w-8 text-foreground-muted/30" />
-        <p className="text-sm font-medium text-foreground">No regional data available yet</p>
-        <p className="mt-1 max-w-md text-xs text-foreground-muted">
-          Projects have no region set yet. Add a region (state) to a project via the project form to see it on the map.
-        </p>
-      </div>
-    );
-  }
-
-  const counts = features.features.map((f) => Number(f.properties?.value ?? 0));
-  const hasAnyData = counts.some((c) => c > 0);
-
-  return (
-    <div className="space-y-3">
-      <SimpleNigeriaMap data={features} />
-      <div className="flex items-center justify-between gap-3">
-        <span className={`text-xs ${hasAnyData ? 'text-foreground-muted' : 'text-warning'}`}>
-          {hasAnyData ? 'Shaded by project count per state' : 'No projects with region yet'}
-        </span>
-        <span className="text-xs text-foreground-muted">Hover for counts</span>
-      </div>
-    </div>
-  );
-}
 
 interface PaginatedResponse<T> {
   data: T[];
@@ -193,6 +97,8 @@ export function Reports() {
   const canCreate =
     user?.role === 'owner' || user?.role === 'admin' || user?.role === 'project_manager';
 
+  // The map mounts after the browser has already resolved the initial fragment.
+  const scrollToMap = useRef(window.location.hash === '#regional-spend');
   const [templates, setTemplates] = useState<ReportTemplateDomain[]>([]);
   const [runs, setRuns] = useState<ReportRunDomain[]>([]);
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
@@ -248,30 +154,31 @@ export function Reports() {
 
   useEffect(() => { fetchTemplates(); fetchRuns(); }, [fetchTemplates, fetchRuns]);
 
+  useEffect(() => {
+    if (scrollToMap.current && !isLoadingTemplates && !isLoadingRuns) {
+      document.getElementById('regional-spend')?.scrollIntoView({ block: 'center' });
+      scrollToMap.current = false;
+    }
+  }, [isLoadingTemplates, isLoadingRuns]);
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Reports</h1>
-          <p className="mt-1 text-sm text-foreground-muted">Generate and manage construction reports</p>
+    <PageLayout title="Reports" subtitle="Generate and manage construction reports" className="space-y-6">
+      {canCreate && (
+        <div className="report-buttons flex items-center gap-2">
+          <button
+            onClick={() => setShowCreateTemplate(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+          >
+            <Plus className="h-4 w-4" /> New Template
+          </button>
+          <button
+            onClick={() => setShowGenerateReport(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-foreground transition-colors hover:bg-action/90"
+          >
+            <FileText className="h-4 w-4" /> Generate Report
+          </button>
         </div>
-        {canCreate && (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowCreateTemplate(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
-            >
-              <Plus className="h-4 w-4" /> New Template
-            </button>
-            <button
-              onClick={() => setShowGenerateReport(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-foreground transition-colors hover:bg-action/90"
-            >
-              <FileText className="h-4 w-4" /> Generate Report
-            </button>
-          </div>
-        )}
-      </div>
+      )}
 
       {error && (
         <div className="rounded-lg border border-danger/20 bg-danger/5 p-3 text-sm text-danger">
@@ -369,7 +276,7 @@ export function Reports() {
               <Filter className="h-4 w-4" />
             </button>
             {showTemplateFilter && (
-              <div className="absolute right-0 z-20 mt-1 w-56 rounded-lg border border-border bg-popover p-2 shadow-lg">
+              <div className="absolute right-0 z-20 mt-1 w-56 rounded-lg bg-popover p-2 shadow-lg">
                 <FilterDropdown
                   value={selectedTemplateId ?? ''}
                   onChange={(v) => { setSelectedTemplateId(v || null); setShowTemplateFilter(false); }}
@@ -443,16 +350,7 @@ export function Reports() {
         )}
       </section>
 
-      {/* Regional Spend — D3.js choropleth of Nigeria states by project count */}
-      <div className="rounded-xl border border-border bg-surface p-5 shadow-sm">
-        <div className="mb-5">
-          <h3 className="text-sm font-semibold text-foreground">Regional Spend</h3>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Projects per state — darker blue = more projects. Nigeria states GeoJSON via so-dipe/GeoJSON (MIT).
-          </p>
-        </div>
-        <RegionalSpendMap />
-      </div>
+      <SimpleNigeriaMap />
 
       {/* Create Template Modal */}
       {showCreateTemplate && (
@@ -483,7 +381,7 @@ export function Reports() {
         }}
         onCancel={() => setPendingDelete(null)}
       />
-    </div>
+    </PageLayout>
   );
 }
 function CreateTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {

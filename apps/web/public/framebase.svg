@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 36" role="img" aria-label="FrameBase">
+  <path id="top" fill="#fc5b16" d="M1 8.5 17 0l15 7.5-16 8.4z"/>
+  <path id="left" fill="#fc5b16" d="M1 11.5l12.5 6.4v17L1 28.5z"/>
+  <path id="front" fill="#fc5b16" d="M16 18.5L32 10v6.3l-9.5 5v3.2l7.5-4v6.2l-7.5 4v1.1L16 35z"/>
+</svg>

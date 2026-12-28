@@ -76,13 +76,14 @@ describe('DocumentsService', () => {
         .rejects.toMatchObject({ errorCode: ErrorCode.DOCUMENT_EMPTY_FILE });
     });
 
-    it('rejects viewers', async () => {
+    it('rejects viewers and removes temp upload file', async () => {
       const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ct-src-'));
       const src = path.join(dir, 'src.bin');
       await fsp.writeFile(src, 'x');
       await expect(
         service.upload({ tenantId, userId, role: Role.VIEWER }, undefined, makeFile({ path: src })),
       ).rejects.toMatchObject({ errorCode: ErrorCode.FORBIDDEN });
+      await expect(fsp.access(src)).rejects.toThrow();
     });
   });
 
@@ -93,6 +94,16 @@ describe('DocumentsService', () => {
       expect(documentRepo.find).toHaveBeenCalledWith(
         tenantId,
         expect.objectContaining({ projectId: 'p-1', name: expect.anything() as unknown }),
+        { page: 1, perPage: 10 },
+      );
+    });
+
+    it('escapes regex metacharacters in search', async () => {
+      documentRepo.find.mockResolvedValue({ items: [], page: 1, perPage: 20, totalItems: 0, totalPages: 0 });
+      await service.list({ tenantId, userId, role: Role.VIEWER } as never, { search: 'a[b](c)+' }, { page: 1, perPage: 10 });
+      expect(documentRepo.find).toHaveBeenCalledWith(
+        tenantId,
+        { name: { $regex: 'a\\[b\\]\\(c\\)\\+', $options: 'i' } },
         { page: 1, perPage: 10 },
       );
     });
@@ -121,11 +132,12 @@ describe('DocumentsService', () => {
       expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'document.delete' }));
     });
 
-    it('allows an admin to delete someone else’s upload', async () => {
+    it('allows an admin or owner to delete someone else’s upload', async () => {
       documentRepo.findById.mockResolvedValue({ ...mockDoc, uploadedBy: 'someone-else' });
       documentRepo.delete.mockResolvedValue(true);
       await service.remove({ tenantId, userId, role: Role.ADMIN } as never, 'doc-1');
-      expect(documentRepo.delete).toHaveBeenCalledWith(tenantId, 'doc-1');
+      await service.remove({ tenantId, userId, role: Role.OWNER } as never, 'doc-1');
+      expect(documentRepo.delete).toHaveBeenCalledTimes(2);
     });
 
     it('rejects a non-owner, non-admin deleter', async () => {

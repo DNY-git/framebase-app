@@ -4,15 +4,68 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="FrameBase — Construction Tracking Platform" />
-    <link rel="icon" type="image/svg+xml" href="/logo-light.svg" media="(prefers-color-scheme: light)" />
-    <link rel="icon" type="image/svg+xml" href="/logo-dark.svg" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/svg+xml" href="/logo-light.svg" />
+    <link rel="icon" type="image/svg+xml" href="/framebase.svg" />
+    <style>
+      #framebase-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        background: var(--surface, white);
+        visibility: hidden;
+        opacity: 0;
+      }
+      #framebase-loader svg { width: 3.5rem; overflow: visible; }
+      #root[data-workspace-entry]:empty ~ #framebase-loader,
+      #root:has(> [data-page-pending]) ~ #framebase-loader {
+        visibility: visible;
+        opacity: 1;
+        --assemble: framebase-assemble;
+        --cycles: infinite;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #framebase-loader { transition: opacity .16s ease, visibility .16s; }
+        /* Finish the first assembly even if the dashboard is already cached. */
+        #root[data-workspace-entry] ~ #framebase-loader {
+          animation: framebase-entry .72s ease-out;
+          --assemble: framebase-assemble;
+        }
+        #framebase-loader use {
+          animation: var(--assemble, none) 1.6s cubic-bezier(.25,.8,.25,1) var(--cycles, 1) backwards;
+        }
+        #framebase-loader .left { --offset: -13%, 7%; }
+        #framebase-loader .front { --offset: 13%, 7%; animation-delay: .07s; }
+        #framebase-loader .top { --offset: 0%, -15%; animation-delay: .14s; }
+        @keyframes framebase-assemble {
+          0%, 100% { transform: translate(var(--offset)); opacity: .42; }
+          23%, 70% { transform: translate(0, 0); opacity: 1; }
+        }
+        @keyframes framebase-entry {
+          0%, 76% { opacity: 1; visibility: visible; }
+        }
+      }
+    </style>
     <!-- Landing page typography (Inter / JetBrains Mono / Instrument Serif) is
          self-hosted via @fontsource — loaded by the landing feature. -->
     <title>FrameBase — Your Entire Construction Project. One Powerful Workspace.</title>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Only workspace URLs need a loader before React Router is available.
+      if (/^\/(dashboard|projects|team|tasks|equipment|inventory|reports|documents|ai|audit|settings)(\/|$)/i.test(location.pathname)) {
+        document.getElementById('root').setAttribute('data-workspace-entry', '');
+      }
+    </script>
+    <figure id="framebase-loader" role="status" aria-label="Loading workspace">
+      <svg viewBox="0 0 34 36" aria-hidden="true">
+        <use class="left" href="/framebase.svg#left" />
+        <use class="front" href="/framebase.svg#front" />
+        <use class="top" href="/framebase.svg#top" />
+      </svg>
+    </figure>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

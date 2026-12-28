@@ -1,3 +1,4 @@
+import { PageLayout } from '../../shared/components/PageLayout';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore, type User } from '../../stores/auth-store';
@@ -77,16 +78,12 @@ export function SettingsPage() {
   const [activeTab, setActiveTab] = useState<'profile' | 'organization' | 'appearance'>('profile');
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-        <p className="mt-1 text-sm text-foreground-muted">Manage your account and preferences</p>
-      </div>
-
-      <div className="flex gap-1 border-b border-border">
+    <PageLayout title="Settings" subtitle="Manage your account and preferences" className="space-y-6">
+      <div className="settings-tabs flex gap-1 border-b border-border">
         {(['profile', 'organization', 'appearance'] as const).map((tab) => (
           <button
             key={tab}
+            aria-pressed={activeTab === tab}
             onClick={() => setActiveTab(tab)}
             className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
               activeTab === tab
@@ -105,7 +102,7 @@ export function SettingsPage() {
       {activeTab === 'profile' && <ProfileTab user={user} setUser={setUser} />}
       {activeTab === 'organization' && <OrganizationTab />}
       {activeTab === 'appearance' && <AppearanceTab />}
-    </div>
+    </PageLayout>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { TaskDomain, ProjectDomain } from '@constructtrack/types';
 import { TaskStatus, TaskPriority } from '@constructtrack/types';
 import { authFetch } from '../../auth-fetch';
@@ -58,6 +58,8 @@ export function TaskBoard() {
   const canCreate = user?.role !== 'viewer';
 
   const [projects, setProjects] = useState<ProjectDomain[]>([]);
+  const [params] = useSearchParams();
+  const initialProject = params.get('project');
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [tasks, setTasks] = useState<TaskDomain[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -76,10 +78,12 @@ export function TaskBoard() {
         const body = await res.json();
         const items = body.data ?? [];
         setProjects(items);
-        if (items.length === 1) setSelectedProjectId(items[0].id);
+        if (initialProject && items.some((p: ProjectDomain) => p.id === initialProject)) {
+          setSelectedProjectId(initialProject);
+        } else if (items.length === 1) setSelectedProjectId(items[0].id);
       })
       .catch(() => {});
-  }, []);
+  }, [initialProject]);
 
   // Fetch tasks for selected project
   const fetchTasks = useCallback(async () => {
@@ -248,7 +252,7 @@ export function TaskBoard() {
       {/* Table View */}
       {!isLoading && selectedProjectId && view === 'table' && (
         <div className="rounded-xl border border-border bg-surface overflow-hidden">
-          <table className="w-full text-left text-sm">
+          <table className="record-list w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-muted">
                 <th className="px-4 py-3 font-medium text-foreground-muted">Title</th>
@@ -268,7 +272,7 @@ export function TaskBoard() {
               ) : (
                 filteredTasks.map((task) => (
                   <tr key={task.id} className="hover:bg-surface-muted/50 transition-colors">
-                    <td className="px-4 py-3">
+                    <td data-label="Task" className="px-4 py-3">
                       <Link
                         to={`/tasks/${task.id}`}
                         className="font-medium text-foreground hover:text-primary transition-colors"
@@ -276,15 +280,15 @@ export function TaskBoard() {
                         {task.title}
                       </Link>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <StatusBadge status={task.status} />
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Priority" className="px-4 py-3">
                       <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${PRIORITY_STYLES[task.priority]}`}>
                         {PRIORITY_LABELS[task.priority]}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Due date" className="px-4 py-3">
                       {task.dueDate ? (
                         <span className={`inline-flex items-center gap-1 text-xs ${isOverdue(task.dueDate) && task.status !== TaskStatus.DONE ? 'text-danger font-medium' : 'text-foreground-muted'}`}>
                           {isOverdue(task.dueDate) && task.status !== TaskStatus.DONE && <AlertTriangle className="h-3 w-3" />}
@@ -294,7 +298,7 @@ export function TaskBoard() {
                         <span className="text-xs text-foreground-muted">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-xs text-foreground-muted">
+                    <td data-label="Assignee" className="px-4 py-3 text-xs text-foreground-muted">
                       {task.assigneeId ? task.assigneeId.slice(0, 8) + '...' : 'Unassigned'}
                     </td>
                   </tr>

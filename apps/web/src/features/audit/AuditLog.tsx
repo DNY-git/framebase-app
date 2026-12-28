@@ -1,3 +1,4 @@
+import { PageLayout } from '../../shared/components/PageLayout';
 import { useState, useCallback, useEffect } from 'react';
 import type { AuditLogDomain } from '@constructtrack/types';
 import { authFetch } from '../../auth-fetch';
@@ -80,12 +81,7 @@ export function AuditLog() {
   useEffect(() => { fetchLogs(); }, [fetchLogs]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Audit Log</h1>
-        <p className="mt-1 text-sm text-foreground-muted">Track all system activity and mutations</p>
-      </div>
-
+    <PageLayout title="Audit Log" subtitle="Review changes across your workspace" className="space-y-6">
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <FilterDropdown
@@ -109,7 +105,7 @@ export function AuditLog() {
 
       {/* Log Table */}
       <div className="rounded-xl border border-border bg-surface shadow-sm overflow-hidden">
-        <table className="w-full text-left text-sm">
+        <table className="record-list w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-muted">
               <th className="px-4 py-3 font-medium text-foreground-muted">Action</th>
@@ -142,15 +138,15 @@ export function AuditLog() {
             ) : (
               logs.map((log) => (
                 <tr key={log.id} className="hover:bg-surface-muted/50 transition-colors">
-                  <td className="px-4 py-3">
+                  <td data-label="Action" className="px-4 py-3">
                     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${ACTION_STYLES[log.action] ?? 'bg-foreground-muted/10 text-foreground-muted'}`}>
                       {log.action}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-foreground-muted">{log.entityType}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-foreground-muted">{log.entityId.slice(0, 8)}...</td>
-                  <td className="px-4 py-3 font-mono text-xs text-foreground-muted">{log.actorId.slice(0, 8)}...</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Entity" className="px-4 py-3 text-foreground-muted">{log.entityType}</td>
+                  <td data-label="Entity ID" className="px-4 py-3 font-mono text-xs text-foreground-muted">{log.entityId.slice(0, 8)}...</td>
+                  <td data-label="Actor" className="px-4 py-3 font-mono text-xs text-foreground-muted">{log.actorId.slice(0, 8)}...</td>
+                  <td data-label="Time" className="px-4 py-3">
                     <span title={formatDate(log.createdAt)} className="text-foreground-muted">{timeAgo(log.createdAt)}</span>
                   </td>
                 </tr>
@@ -182,6 +178,6 @@ export function AuditLog() {
           </button>
         </div>
       )}
-    </div>
+    </PageLayout>
   );
 }

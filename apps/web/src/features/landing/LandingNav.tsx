@@ -1,75 +1,89 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import logoMark from '../../assets/landing/logo-landing.png';
+import { Logo } from '../../shared/components/Logo';
 
 const NAV_LINKS = [
-  { label: 'Product', href: '#features' },
-  { label: 'Features', href: '#workflow' },
+  { label: 'Product', href: '#preview' },
   { label: 'How it works', href: '#stages' },
-  { label: 'Solution', href: '#roles' },
+  { label: 'Teams', href: '#roles' },
+  { label: 'Inventory', href: '#workflow' },
+  { label: 'FAQ', href: '#faq' },
 ] as const;
 
-/**
- * Site navigation (reference: SiteNavigation).
- * On scroll (>24px) the bar morphs into the floating blurred pill (nav-pill);
- * the Log in / Sign up actions fade + collapse away while pilled.
- */
 export function LandingNav() {
   const [pilled, setPilled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      setPilled(y > 24);
-    };
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    const update = () => setPilled(window.scrollY > 24);
     update();
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, []);
 
-  const scrollToTop = (e: MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    const outside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) close();
+    };
+    const desktop = window.matchMedia('(min-width: 56rem)');
+    desktop.addEventListener('change', close);
+    document.addEventListener('pointerdown', outside);
+    return () => {
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('pointerdown', outside);
+    };
+  }, [open]);
 
   return (
     <header
       data-purpose="site-navigation"
+      ref={header}
       className={`sticky top-0 z-50 backdrop-blur-md border-stone-200/70 bg-white${pilled ? ' nav-pill' : ''}`}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open) {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
     >
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        {/* Logo Mark */}
-        <a aria-label="FrameBase Home" className="flex items-center gap-2.5 group" href="#" onClick={scrollToTop}>
-          <img
-            src={logoMark}
-            alt="FrameBase Logo"
-            className="object-contain transition-transform duration-300 group-hover:scale-105 w-10 h-10"
-          />
-          <span className="text-xl font-bold tracking-tight font-sans text-stone-900">FrameBase</span>
+        <a aria-label="FrameBase home" href="#top" onClick={() => setOpen(false)}>
+          <Logo />
         </a>
-        {/* Primary Nav Links */}
-        <nav className="hidden md:flex items-center gap-8 text-[14.5px] font-medium text-stone-600">
-          {NAV_LINKS.map((l) => (
-            <a key={l.href} className="hover:text-stone-900 transition-colors" href={l.href}>
-              {l.label}
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-expanded={open}
+          aria-controls="site-links"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          ref={toggle}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav id="site-links" aria-label="Main" data-open={open}>
+          {NAV_LINKS.map(({ label, href }) => (
+            <a key={href} href={href} onClick={() => setOpen(false)}>
+              {label}
             </a>
           ))}
+          <Link className="compact-login" to="/login">
+            Log in
+          </Link>
         </nav>
-        {/* Nav Actions */}
         <div className="flex items-center gap-5">
-          <Link className="text-[14.5px] font-medium text-stone-700 hover:text-stone-900 px-2 py-1" to="/login">
+          <Link
+            className="text-[14.5px] font-medium text-stone-700 hover:text-stone-900 px-2 py-1"
+            to="/login"
+          >
             Log in
           </Link>
           <Link

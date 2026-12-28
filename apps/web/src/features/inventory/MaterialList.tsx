@@ -137,7 +137,7 @@ export function MaterialList() {
       ) : (
         <ContentCard className="overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
+            <table className="record-list w-full min-w-[760px] text-sm">
               <thead>
                 <tr className="border-b border-border bg-surface-muted/60 text-left">
                   {TABLE_HEADERS.map((header) => (
@@ -156,20 +156,20 @@ export function MaterialList() {
                   const isLow = lowStockIds.has(material.id);
                   return (
                     <tr key={material.id} className="transition-colors hover:bg-surface-muted/50">
-                      <td className="px-4 py-3">
+                      <td data-label="Item" className="px-4 py-3">
                         <div className="min-w-0">
                           <div className="truncate font-medium text-foreground">{material.name}</div>
                           <div className="text-xs font-mono text-foreground-muted">SKU: {material.sku}</div>
                         </div>
                       </td>
-                      <td className={`px-4 py-3 tabular-nums font-semibold ${isLow ? 'text-danger' : 'text-foreground'}`}>
+                      <td data-label="On hand" className={`px-4 py-3 tabular-nums font-semibold ${isLow ? 'text-danger' : 'text-foreground'}`}>
                         {formatQuantity(qty)}
                       </td>
-                      <td className="px-4 py-3 text-foreground-muted">{material.unit}</td>
-                      <td className="px-4 py-3 tabular-nums text-foreground-muted">
+                      <td data-label="Unit" className="px-4 py-3 text-foreground-muted">{material.unit}</td>
+                      <td data-label="Reorder level" className="px-4 py-3 tabular-nums text-foreground-muted">
                         {formatQuantity(material.reorderPoint)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Status" className="px-4 py-3">
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${
                             isLow ? 'bg-warning/10 text-warning' : 'bg-success/10 text-success'

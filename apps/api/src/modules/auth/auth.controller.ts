@@ -10,6 +10,7 @@
  *   POST   /api/v1/auth/me/avatar  (authed) → 200 + avatarUrl (multipart)
  *   DELETE /api/v1/auth/me/avatar  (authed) → 204
  *   GET  /api/v1/auth/:userId/avatar (public) → 200 + image or 404
+ *   GET  /api/v1/auth/providers  (public)  → available sign-in providers
  *   GET  /api/v1/auth/google     (public)  → 302 to Google consent
  *   GET  /api/v1/auth/google/callback (public) → 302 to SPA with one-time code
  *   POST /api/v1/auth/google/exchange (public) → 200 + token pair (from code)
@@ -18,7 +19,7 @@
  * AuthService (PROJECT_RULES.md §29). All responses are wrapped in the
  * standard envelope by ResponseInterceptor.
  */
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Optional, Param, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Inject, Optional, Param, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -117,6 +118,12 @@ export class AuthController {
     return this.authService.resetPassword(dto.token, dto.password);
   }
 
+  @Public()
+  @Get('providers')
+  providers(): { google: boolean } {
+    return { google: Boolean(this.googleStrategy) };
+  }
+
   /**
    * Google OAuth — step 1: redirect the browser to Google's consent screen.
    * The signed `state` carries the post-login path and blocks tampering.
@@ -126,16 +133,23 @@ export class AuthController {
   async googleLogin(
     @Query('next') next: string | undefined,
     @Res() res: Response,
+    @Headers('accept') accept?: string,
   ): Promise<void> {
     const strategy = this.googleStrategy;
     if (!strategy) {
+      // Bookmarks and stale sign-in pages can still navigate here directly.
+      if (accept?.includes('text/html')) {
+        const appUrl = this.configService.get<string>('appUrl', { infer: true });
+        res.redirect(`${appUrl.replace(/\/$/, '')}/login?error=google_unavailable`);
+        return;
+      }
       throw new DomainException(
         ErrorCode.AUTH_GOOGLE_NOT_CONFIGURED,
         HttpStatus.SERVICE_UNAVAILABLE,
         'Google sign-in is not configured on this server.',
       );
     }
-    const state = this.authService.buildGoogleState(next);
+    const state = this.authService.buildGoogleState(next ?? '/dashboard');
     const url = strategy.authorizeURLForClient({
       scope: ['profile', 'email'],
       state,

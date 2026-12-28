@@ -42,6 +42,8 @@ import { MetricsInterceptor } from './common/interceptors/metrics.interceptor';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      // Support running the API from the repository root or its workspace.
+      envFilePath: ['apps/api/.env', '.env'],
       load: [configuration],
     }),
     DatabaseModule,

@@ -28,10 +28,6 @@ import { LandingFooter } from './LandingFooter';
 
 const PAGE_TITLE = 'FrameBase — Your Entire Construction Project. One Powerful Workspace.';
 
-/**
- * Exact React port of the supplied reference landing page.
- * Fixed light design — renders identically regardless of the app theme.
- */
 export function LandingPage(): React.JSX.Element {
   // Document title, smooth scrolling, and body background only while mounted.
   // The reference page's body is white; the app's global body background
@@ -53,6 +49,7 @@ export function LandingPage(): React.JSX.Element {
 
   return (
     <div
+      id="top"
       className="landing-page font-sans antialiased text-stone-900 selection:bg-stone-900 selection:text-white"
       style={{ backgroundColor: 'rgb(255, 255, 255)' }}
     >

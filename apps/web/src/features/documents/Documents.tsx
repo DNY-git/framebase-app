@@ -202,7 +202,7 @@ export function Documents() {
 
       <ContentCard className="overflow-hidden p-0">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="record-list w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-muted/60 text-left">
                 {TABLE_HEADERS.map((header) => (
@@ -253,18 +253,18 @@ export function Documents() {
                   const project = projectMap.get(doc.projectId ?? '');
                   return (
                     <tr key={doc.id} className="">
-                      <td className="px-4 py-3 font-medium text-foreground">{doc.name}</td>
-                      <td className="px-4 py-3 text-sm text-foreground-muted">
+                      <td data-label="File" className="px-4 py-3 font-medium text-foreground">{doc.name}</td>
+                      <td data-label="Type" className="px-4 py-3 text-sm text-foreground-muted">
                         {doc.mimeType || 'Unknown type'}
                       </td>
-                      <td className="px-4 py-3 text-sm text-foreground-muted">
+                      <td data-label="Project" className="px-4 py-3 text-sm text-foreground-muted">
                         {project?.name ?? (doc.projectId ? 'Related project' : '—')}
                       </td>
-                      <td className="px-4 py-3 text-sm text-foreground-muted">
+                      <td data-label="Uploaded by" className="px-4 py-3 text-sm text-foreground-muted">
                         {doc.uploadedBy ? doc.uploadedBy.slice(0, 8) : '—'}
                       </td>
-                      <td className="px-4 py-3 text-sm text-foreground-muted">{formatDate(doc.createdAt)}</td>
-                      <td className="px-4 py-3 text-sm text-foreground-muted">{formatFileSize(doc.sizeBytes)}</td>
+                      <td data-label="Date" className="px-4 py-3 text-sm text-foreground-muted">{formatDate(doc.createdAt)}</td>
+                      <td data-label="Size" className="px-4 py-3 text-sm text-foreground-muted">{formatFileSize(doc.sizeBytes)}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <button

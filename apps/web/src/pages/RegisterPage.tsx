@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Google, Loader2 } from '../shared/components/icons';
+import { Loader2 } from '../shared/components/icons';
 import { Logo } from '../shared/components/Logo';
 import { useAuthStore } from '../stores/auth-store';
-import { apiUrl } from '../api-base';
+import { GoogleAuthOption } from '../shared/components/GoogleAuthOption';
 
 interface RegisterApiResponse {
   data?: {
@@ -62,19 +62,14 @@ export function RegisterPage() {
     }
   };
 
-  const startGoogle = () => {
-    const base = apiUrl('/api/v1/auth/google');
-    window.location.href = next !== '/dashboard' ? `${base}?next=${encodeURIComponent(next)}` : base;
-  };
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="account-screen flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="mb-4 flex justify-center">
-            <Logo className="h-10 w-auto" />
+            <a href="/" aria-label="FrameBase home"><Logo /></a>
           </div>
-          <p className="mt-1 text-sm text-foreground-muted">Create your account</p>
+          <h1>Create your account</h1>
         </div>
 
         <div className="rounded-xl border border-border bg-surface p-6 shadow-sm">
@@ -161,20 +156,7 @@ export function RegisterPage() {
             </button>
           </form>
 
-          <div className="my-4 flex items-center gap-3">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-xs uppercase tracking-wide text-foreground-muted">or</span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-
-          <button
-            type="button"
-            onClick={startGoogle}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
-          >
-            <Google className="h-4 w-4" />
-            Sign up with Google
-          </button>
+          <GoogleAuthOption next={next} label="Sign up with Google" />
 
           <div className="mt-4 text-center text-sm text-foreground-muted">
             Already have an account?{' '}

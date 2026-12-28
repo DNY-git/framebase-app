@@ -3,15 +3,11 @@ import type { FocusEvent, MouseEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth-store';
-import { NAV_COLLAPSED_EDGE } from './nav-items';
 import type { NavItem } from './nav-items';
 import { NavAvatar } from './NavAvatar';
 
 /** Gap between the bubble nav and its hover tooltip. */
 const TOOLTIP_GAP = 8;
-
-/** Hides scrollbars in both engines (pill rows scroll with hidden bars). */
-export const SCROLLBAR_HIDDEN = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 export type TooltipPlacement = 'right' | 'top';
 
@@ -31,7 +27,7 @@ export function NavTooltip({
 }) {
   const style =
     placement === 'right'
-      ? { top: rect.top + rect.height / 2, left: NAV_COLLAPSED_EDGE + TOOLTIP_GAP }
+      ? { top: rect.top + rect.height / 2, left: rect.right + TOOLTIP_GAP }
       : { top: rect.top - TOOLTIP_GAP, left: rect.left + rect.width / 2 };
 
   return createPortal(
@@ -158,28 +154,6 @@ export function PillNavLink({
   );
 }
 
-/** User avatar pinned at the bottom of both pills (→ account settings). */
-export function PillAvatar({ tooltipPlacement = 'right' }: { tooltipPlacement?: TooltipPlacement }) {
-  const { tooltip, show, hide } = usePillTooltip('Account', tooltipPlacement);
-
-  return (
-    <>
-      <NavLink
-        to="/settings/profile"
-        aria-label="Account"
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocus={show}
-        onBlur={hide}
-        className={({ isActive }) => pillClassName(isActive)}
-      >
-        <NavAvatar size={28} />
-      </NavLink>
-      {tooltip}
-    </>
-  );
-}
-
 /** Thin hairline between nav groups (orientation follows the pill axis). */
 export function NavDivider({ orientation = 'horizontal' }: { orientation?: 'horizontal' | 'vertical' }) {
   return (
@@ -191,15 +165,6 @@ export function NavDivider({ orientation = 'horizontal' }: { orientation?: 'hori
           : 'my-1 h-px w-6 shrink-0 bg-sidebar-border'
       }
     />
-  );
-}
-
-/** Uppercase section label above a nav group (expanded views only). */
-export function NavSectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <div className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">
-      {children}
-    </div>
   );
 }
 

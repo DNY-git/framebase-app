@@ -9,7 +9,7 @@ export function FourStages() {
             From project idea to completed build.
           </h2>
           <p className="mt-4 text-stone-500 text-base md:text-lg">
-            Four stages, one continuous flow. Every stage feeds the next; nothing gets re-entered.
+            Follow a project from the first drawing to the final walkthrough.
           </p>
         </div>
         {/* 4 Stage Cards */}
@@ -25,7 +25,7 @@ export function FourStages() {
               </div>
               <h3 className="text-lg font-bold text-stone-900 mb-2">Planning &amp; Feasibility</h3>
               <p className="text-xs text-stone-600 leading-relaxed mb-6">
-                Turn preliminary sketches and BOQs into locked work packages with structured line-item cost estimates.
+                Add your plans, set a budget, and break the schedule into tasks for each crew.
               </p>
             </div>
             {/* Architectural Blueprint SVG Illustration */}
@@ -66,8 +66,7 @@ export function FourStages() {
               </div>
               <h3 className="text-lg font-bold text-stone-900 mb-2">Procurement &amp; Tenders</h3>
               <p className="text-xs text-stone-600 leading-relaxed mb-6">
-                Direct vendor bid comparisons, multi-level approvals, and automated purchase orders linked to site
-                stages.
+                Keep supplier quotes with the project and record the cost and quantity of each delivery.
               </p>
             </div>
             {/* Procurement Quotation Table SVG Graphic */}
@@ -111,7 +110,7 @@ export function FourStages() {
               </div>
               <h3 className="text-lg font-bold text-stone-900 mb-2">Active Site Execution</h3>
               <p className="text-xs text-stone-600 leading-relaxed mb-6">
-                Daily crew rosters, crane schedule, concrete pouring records, and instant weather delay logs.
+                Assign equipment, update tasks, and track the materials used on each job.
               </p>
             </div>
             {/* Site Execution Crane / Concrete Pour UI Card */}
@@ -148,7 +147,7 @@ export function FourStages() {
               </div>
               <h3 className="text-lg font-bold text-stone-900 mb-2">Punchlist &amp; Handover</h3>
               <p className="text-xs text-stone-600 leading-relaxed mb-6">
-                As-built drawing archives, final snagging photo approvals, warranties, and building occupancy compliance.
+                Close the remaining tasks and file the final drawings and inspection records together.
               </p>
             </div>
             {/* Snagging Checklist & Certificate Stamp */}

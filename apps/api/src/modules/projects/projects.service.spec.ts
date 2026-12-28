@@ -170,6 +170,19 @@ service = new ProjectsService(
       expect(result.id).toBe('proj-1');
     });
 
+    it('normalizes project code to uppercase before duplicate check and create', async () => {
+      projectRepo.exists.mockResolvedValue(false);
+      projectRepo.create.mockResolvedValue(makeProject({ code: 'PRJ-LOW' }));
+
+      await service.create(MOCK_AUTH, { code: 'prj-low', name: 'Lowercase Code' });
+
+      expect(projectRepo.exists).toHaveBeenCalledWith('tenant-1', { code: 'PRJ-LOW' });
+      expect(projectRepo.create).toHaveBeenCalledWith(
+        'tenant-1',
+        expect.objectContaining({ code: 'PRJ-LOW' }),
+      );
+    });
+
     it('throws ConflictException if code is already taken', async () => {
       projectRepo.exists.mockResolvedValue(true);
       await expect(

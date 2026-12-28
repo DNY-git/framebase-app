@@ -6,6 +6,7 @@ import { AiJobRepository } from './repositories/ai-job.repository';
 import { AiFeedbackRepository } from './repositories/ai-feedback.repository';
 import { InventoryService } from '../inventory/inventory.service';
 import { ProjectRepository } from '../projects/repositories/project.repository';
+import { AuthorizationService } from '../../common/authorization/authorization.service';
 import { AuthContext } from '../../common/authorization/authorization.types';
 import { Role, AiJobStatus, AiJobType, AiCompletionResponse } from '@constructtrack/types';
 
@@ -53,6 +54,10 @@ describe('AiService', () => {
     }),
   };
 
+  const mockAuthzService = {
+    accessibleProjectIds: vi.fn().mockResolvedValue(null),
+  };
+
   const mockProvider = {
     complete: vi.fn().mockResolvedValue(mockResponse),
   };
@@ -78,6 +83,7 @@ describe('AiService', () => {
         { provide: ConfigService, useFactory: mockConfigService },
         { provide: InventoryService, useValue: mockInventoryService },
         { provide: ProjectRepository, useValue: mockProjectRepo },
+        { provide: AuthorizationService, useValue: mockAuthzService },
       ],
     }).compile();
 
@@ -114,6 +120,26 @@ describe('AiService', () => {
       expect(request.groundingContext).toContain('2026-08=500000');
       expect(request.groundingContext).toContain('Total material-purchase spend');
       expect(request.groundingContext).toContain('Tower A');
+    });
+
+    it('scopes grounding context to accessibleProjectIds for restricted users', async () => {
+      mockJobRepo.create.mockResolvedValue({ id: 'job-1' });
+      mockJobRepo.update.mockResolvedValue(undefined);
+      mockAuthzService.accessibleProjectIds.mockResolvedValueOnce(['p1']);
+
+      await service.query(
+        { userId: 'crew-1', tenantId: 'tenant-1', role: Role.CREW },
+        { question: 'what is our spend?' },
+      );
+
+      expect(mockProjectRepo.find).toHaveBeenCalledWith(
+        'tenant-1',
+        { _id: { $in: ['p1'] } },
+        { page: 1, perPage: 200 },
+      );
+      const request = mockProvider.complete.mock.calls[0][0];
+      expect(request.groundingContext).toContain('2026-08=500000');
+      expect(request.groundingContext).not.toContain('2026-07=250000');
     });
 
     it('still answers when grounding data cannot be loaded', async () => {

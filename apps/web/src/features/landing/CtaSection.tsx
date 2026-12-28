@@ -9,28 +9,27 @@ export function CtaSection() {
     >
       <div className="max-w-5xl mx-auto px-6 text-center relative z-10">
         <span className="text-xs font-mono tracking-widest uppercase text-terracotta-500 font-semibold">
-          Immediate Deployment
+          Get started
         </span>
         <h2 className="serif-display text-4xl sm:text-5xl md:text-6xl text-stone-900 font-normal mt-3">
-          Take control of your construction projects today.
+          Bring your next project into FrameBase.
         </h2>
         <p className="mt-6 text-stone-500 max-w-xl mx-auto text-base">
-          Join forward-thinking developers, general contractors, and civil engineers building with precision and
-          absolute budget visibility.
+          Set a budget, invite your crew, and assign the first day’s work.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <Link
             className="px-8 py-3.5 bg-stone-900 text-white font-medium rounded-lg hover:bg-stone-800 transition shadow"
             to="/register"
           >
-            Start Free 14-Day Trial
+            Get started free
           </Link>
-          <Link
+          <a
             className="px-8 py-3.5 bg-white text-stone-700 border border-stone-300 font-medium rounded-lg hover:bg-stone-50 transition"
-            to="/register"
+            href="#preview"
           >
-            Book Engineering Demo
-          </Link>
+            Explore dashboard
+          </a>
         </div>
       </div>
       {/* Architectural subtle line aesthetic behind CTA */}

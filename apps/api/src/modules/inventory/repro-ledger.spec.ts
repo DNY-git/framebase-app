@@ -92,8 +92,10 @@ describe('Transaction ledger 500 reproduction', () => {
   }, 180000);
 
   afterAll(async () => {
-    await mongoose.connection.dropDatabase();
-    await mongoose.disconnect();
+    if (mongoose.connection.readyState === 1) {
+      await mongoose.connection.dropDatabase();
+      await mongoose.disconnect();
+    }
     if (mongo) await mongo.stop();
   });
 

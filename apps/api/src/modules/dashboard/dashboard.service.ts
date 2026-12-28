@@ -12,6 +12,7 @@ import {
   DashboardOverview,
   InventoryTransactionDomain,
   ProjectDomain,
+  RegionalSpend,
   ProjectStatus,
   TaskStatus,
   TaskPriority,
@@ -33,6 +34,12 @@ export function monthKeyOf(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
+// Query the same months we display, including the current partial month.
+export function monthlyTrendStart(now: Date, days: number): Date {
+  const months = days <= 180 ? TREND_MONTHS : 12;
+  return new Date(now.getFullYear(), now.getMonth() - months + 1, 1);
+}
+
 @Injectable()
 export class DashboardService {
   constructor(
@@ -44,6 +51,11 @@ export class DashboardService {
     @Inject(InventoryService) private readonly inventoryService: InventoryService,
     @Inject(AuditService) private readonly auditService: AuditService,
   ) {}
+
+  async getRegionalSpend(auth: AuthContext): Promise<RegionalSpend[]> {
+    const ids = await this.authzService.accessibleProjectIds(auth.tenantId, auth.userId, auth.role);
+    return this.projectRepo.regionalSpend(auth.tenantId, ids);
+  }
 
   async getOverview(auth: AuthContext, trendDays?: number): Promise<DashboardOverview> {
     const accessibleProjectIds = await this.authzService.accessibleProjectIds(
@@ -74,7 +86,7 @@ export class DashboardService {
     const useDaily = normalizedDays <= 90;
     const trendStart = useDaily
       ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - normalizedDays + 1)
-      : this.trendStart(now);
+      : monthlyTrendStart(now, normalizedDays);
     const heatmapStart = new Date(now.getTime() - HEATMAP_DAYS * 24 * 3600 * 1000);
     const [
       activeProjects, onHoldProjects, completingSoonProjects,
@@ -125,7 +137,7 @@ export class DashboardService {
       this.auditService.countByDay(auth.tenantId, heatmapStart),
     ]);
 
-    // Total Spent is all-time ("to date"); the trend uses the 6-month window.
+    // Total Spent is all-time ("to date"); the trend uses the selected window.
     const totalSpentCents = allTimeSpendRows.reduce((sum, r) => sum + r.total, 0);
     const spendByProject = new Map<string, number>();
     for (const r of allTimeSpendRows) {
@@ -151,7 +163,7 @@ export class DashboardService {
         totalSpentCents,
         remainingBudgetCents: totalBudgetCents - totalSpentCents,
       },
-      spendingTrend: this.buildSpendingTrend(projects, spendRows, trendStart, normalizedDays),
+      spendingTrend: this.buildSpendingTrend(projects, spendRows, trendStart, normalizedDays, now),
       projectProgress: this.buildProjectProgress(projects, spendByProject),
       recentExpenses: this.buildRecentExpenses(recentTransactions, projects, materials),
       recentActivity: this.buildRecentActivity(activity.items),
@@ -180,10 +192,6 @@ export class DashboardService {
       .then((r) => r.items);
   }
 
-  private trendStart(now: Date): Date {
-    return new Date(now.getFullYear(), now.getMonth() - (TREND_MONTHS - 1), 1);
-  }
-
   /**
    * Spending trend over variable range:
    * - `spent`  = real purchase spend per bucket (daily for ≤90d, monthly for longer)
@@ -193,10 +201,9 @@ export class DashboardService {
     projects: ProjectDomain[],
     spendRows: Array<{ projectId: string | null; monthKey: string; total: number }>,
     trendStart: Date,
-    trendDays?: number,
+    days: number,
+    now: Date,
   ): DashboardOverview['spendingTrend'] {
-    const now = new Date();
-    const days = trendDays && trendDays >= 1 && trendDays <= 365 ? trendDays : TREND_MONTHS * 30;
     const useDaily = days <= 90;
 
     if (useDaily) {
@@ -227,9 +234,7 @@ export class DashboardService {
 
     // Monthly for longer ranges
     const months: Array<{ key: string; label: string; start: number; end: number }> = [];
-    const monthCount = days <= 180 ? 6 : 12;
-    for (let i = monthCount - 1; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    for (const d = new Date(trendStart); d <= now; d.setMonth(d.getMonth() + 1)) {
       months.push({
         key: monthKeyOf(d),
         label: d.toLocaleString('en-US', { month: 'short' }),

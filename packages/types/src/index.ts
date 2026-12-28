@@ -431,6 +431,13 @@ export interface TaskDependencyDomain {
 // DASHBOARD DOMAIN
 // ============================================================================
 
+/** Lifetime material purchases for accessible projects grouped by Nigerian state. */
+export interface RegionalSpend {
+  region: NigeriaState | null;
+  projectCount: number;
+  spentCents: number;
+}
+
 export interface DashboardOverview {
   projects: {
     active: number;

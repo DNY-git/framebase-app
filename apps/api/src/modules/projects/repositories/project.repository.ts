@@ -17,6 +17,8 @@ import { Project, ProjectDocument } from '../../../schemas/project.schema';
 import {
   ProjectDomain,
   ProjectStatus,
+  RegionalSpend,
+  TransactionType,
   TenantId,
 } from '@constructtrack/types';
 import type {
@@ -99,6 +101,39 @@ export class ProjectRepository extends BaseRepository<
       filter._id = { $in: options.accessibleProjectIds };
     }
     return this.find(tenantId, filter, options);
+  }
+
+  /** Count each visible project once, including projects with no purchases. */
+  async regionalSpend(tenantId: TenantId, accessibleIds: string[] | null): Promise<RegionalSpend[]> {
+    const tenant = new Types.ObjectId(tenantId);
+    return this.model.aggregate<RegionalSpend>([
+      {
+        $match: {
+          tenantId: tenant,
+          ...(accessibleIds === null ? {} : { _id: { $in: accessibleIds.map(id => new Types.ObjectId(id)) } }),
+        },
+      },
+      {
+        $lookup: {
+          from: 'inventory_transactions',
+          localField: '_id',
+          foreignField: 'projectId',
+          pipeline: [
+            { $match: { tenantId: tenant, type: TransactionType.RECEIVE, costCents: { $gt: 0 } } },
+            { $group: { _id: null, total: { $sum: '$costCents' } } },
+          ],
+          as: 'purchases',
+        },
+      },
+      {
+        $group: {
+          _id: { $ifNull: ['$region', null] },
+          projectCount: { $sum: 1 },
+          spentCents: { $sum: { $first: '$purchases.total' } },
+        },
+      },
+      { $project: { _id: 0, region: '$_id', projectCount: 1, spentCents: 1 } },
+    ]).exec();
   }
 
   /**

@@ -9,9 +9,9 @@ export class AssignEquipmentDto {
   operatorId?: string;
 
   @IsDateString()
-  startDate!: Date;
+  startDate!: string;
 
   @IsOptional()
   @IsDateString()
-  endDate?: Date;
+  endDate?: string;
 }

@@ -51,13 +51,14 @@ export class ProjectsService {
   // -------------------------------------------------------------------------
 
   async create(auth: AuthContext, data: CreateProjectDto): Promise<ProjectDomain> {
-    const exists = await this.projectRepo.exists(auth.tenantId, { code: data.code });
+    const normalizedCode = data.code.trim().toUpperCase();
+    const exists = await this.projectRepo.exists(auth.tenantId, { code: normalizedCode });
     if (exists) {
-      throw new DomainException(ErrorCode.PROJECT_DUPLICATE_CODE, HttpStatus.CONFLICT, `Project code '${data.code}' is already taken.`);
+      throw new DomainException(ErrorCode.PROJECT_DUPLICATE_CODE, HttpStatus.CONFLICT, `Project code '${normalizedCode}' is already taken.`);
     }
 
     const createInput: ProjectCreateInput = {
-      code: data.code,
+      code: normalizedCode,
       name: data.name,
       description: data.description,
       phase: data.phase,

@@ -375,7 +375,7 @@ export function Team() {
               </span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="record-list w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs uppercase tracking-wide text-foreground-muted">
                     <th className="px-5 py-2.5 font-medium">Member</th>
@@ -389,7 +389,7 @@ export function Team() {
                     const isSelf = member.id === user?.id;
                     return (
                       <tr key={member.id} className="border-b border-border last:border-b-0">
-                        <td className="px-5 py-3">
+                        <td data-label="Member" className="px-5 py-3">
                           <div className="flex items-center gap-3">
                             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                               {member.avatarUrl ? (
@@ -411,7 +411,7 @@ export function Team() {
                             </div>
                           </div>
                         </td>
-                        <td className="px-5 py-3">
+                        <td data-label="Role" className="px-5 py-3">
                           {isSelf || member.id === user?.id ? (
                             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium uppercase text-primary">
                               {roleLabel(member.role)}
@@ -431,7 +431,7 @@ export function Team() {
                             </div>
                           )}
                         </td>
-                        <td className="px-5 py-3 text-xs text-foreground-muted">
+                        <td data-label="Joined" className="px-5 py-3 text-xs text-foreground-muted">
                           {formatDate(member.joinedAt)}
                         </td>
                          <td className="px-5 py-3 text-right">
@@ -489,7 +489,7 @@ export function Team() {
                   Edit expiry
                 </button>
                 {showInvitePopover && (
-                  <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-xl border border-border bg-surface p-4 shadow-xl">
+                  <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-xl bg-surface p-4 shadow-xl">
                     <p className="text-xs font-semibold text-foreground">Expiry duration</p>
                     <div className="mt-2 grid grid-cols-4 gap-2">
                       {[1, 3, 7, 30].map((d) => (
@@ -569,7 +569,7 @@ export function Team() {
                         </div>
                         <div className="relative flex items-center gap-2">
                           {editingExpiresId === inv.id ? (
-                            <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-xl border border-border bg-surface p-4 shadow-xl">
+                            <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-xl bg-surface p-4 shadow-xl">
                               <p className="text-xs font-semibold text-foreground">Expiry duration</p>
                               <div className="mt-2 grid grid-cols-4 gap-2">
                                 {[1, 3, 7, 30].map((d) => (

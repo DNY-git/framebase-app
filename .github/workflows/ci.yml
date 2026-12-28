@@ -33,6 +33,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run build --workspace=packages/types
       - run: npm run typecheck
 
   unit:
@@ -45,6 +46,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run build --workspace=packages/types
       - run: npm run test
 
   build:

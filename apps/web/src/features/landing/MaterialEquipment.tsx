@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 const STOCK_ITEMS = [
   {
     name: 'Dangote 42.5R Cement',
@@ -78,6 +80,7 @@ const FLEET = [
 
 /** Material & equipment foresight (reference: MaterialEquipmentForesightSection — id="workflow" for the nav anchor). */
 export function MaterialEquipment() {
+  const [lowOnly, setLowOnly] = useState(false);
   return (
     <section data-purpose="material-equipment-section" id="workflow" className="py-24 border-stone-200 bg-white">
       <div className="max-w-7xl mx-auto px-6">
@@ -85,24 +88,22 @@ export function MaterialEquipment() {
           {/* Left Text Content */}
           <div className="lg:col-span-4">
             <h2 className="serif-display text-4xl sm:text-5xl text-stone-900 font-normal leading-[1.08]">
-              Know what you have before you need it.
+              Know what you have <em>before you need it.</em>
             </h2>
             <p className="mt-6 text-stone-600 text-base leading-relaxed">
-              Seven capabilities, one workspace. No more jumping between tools to answer simple questions. Prevent
-              costly work stoppages with predictive site inventory management.
+              Check stock in the yard and see which machines are already on site before you schedule the next pour.
             </p>
             <div className="mt-8 space-y-4">
               <div className="p-4 rounded-lg border border-stone-200 bg-white">
-                <div className="font-bold text-sm text-stone-900">Automated Re-order Alerts</div>
+                <div className="font-bold text-sm text-stone-900">Low stock</div>
                 <p className="text-xs text-stone-500 mt-1">
-                  Receive automated SMS &amp; email alerts whenever critical material stockpiles dip below safe buffer
-                  thresholds.
+                  See which materials are running low and check recent deliveries before placing another order.
                 </p>
               </div>
               <div className="p-4 rounded-lg border border-stone-200 bg-white">
-                <div className="font-bold text-sm text-stone-900">Equipment GPS &amp; Utilization</div>
+                <div className="font-bold text-sm text-stone-900">Equipment assignments</div>
                 <p className="text-xs text-stone-500 mt-1">
-                  Track actual engine run-hours vs idling time across excavators, cranes, and diesel generators.
+                  Find available equipment and check which site is using each machine.
                 </p>
               </div>
             </div>
@@ -112,16 +113,18 @@ export function MaterialEquipment() {
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-stone-200">
               <div>
                 <span className="text-xs font-mono uppercase tracking-wider text-stone-500">
-                  Live Inventory &amp; Heavy Machinery
+                  Inventory &amp; Equipment
                 </span>
                 <h3 className="text-xl font-bold text-stone-900 mt-0.5">Central Yard &amp; Lekki Site Terminal</h3>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  aria-pressed={lowOnly}
+                  onClick={() => setLowOnly(!lowOnly)}
                   className="px-3 py-1.5 bg-stone-900 text-white rounded text-xs font-medium hover:bg-stone-800 transition"
                 >
-                  + Dispatch Reorder
+                  {lowOnly ? 'Show all materials' : 'Show low stock'}
                 </button>
               </div>
             </div>
@@ -129,7 +132,7 @@ export function MaterialEquipment() {
             <div className="mt-6">
               <h4 className="text-xs uppercase font-mono tracking-wider text-stone-400 mb-4">Critical Raw Materials</h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {STOCK_ITEMS.map((item) => (
+                {STOCK_ITEMS.filter(item => !lowOnly || item.status === 'Low Buffer').map((item) => (
                   <div key={item.name} className={item.cardClass}>
                     <div className="flex justify-between items-center text-xs">
                       <span className="font-medium text-stone-800">{item.name}</span>
@@ -154,7 +157,7 @@ export function MaterialEquipment() {
               </div>
             </div>
             {/* Heavy Equipment Roster Table */}
-            <div className="mt-8">
+            <div id="equipment" className="mt-8">
               <h4 className="text-xs uppercase font-mono tracking-wider text-stone-400 mb-4">
                 Plant &amp; Equipment Fleet
               </h4>

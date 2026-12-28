@@ -1,7 +1,10 @@
 import { HttpStatus, Injectable, Inject, Logger } from '@nestjs/common';
+import * as fsp from 'fs/promises';
 import * as path from 'path';
 import type { DocumentDomain, PaginationOptions, PaginatedResponse } from '@constructtrack/types';
 import { ErrorCode } from '@constructtrack/types';
+import { isTenantAdmin } from '../../common/authorization/permissions';
+import { escapeRegExp } from '../../common/utils/regex.util';
 import { DomainException } from '../../common/exceptions/domain.exception';
 import { DocumentRepository } from './repositories/document.repository';
 import { DocumentsStorageService } from './documents-storage.service';
@@ -36,10 +39,21 @@ export class DocumentsService {
     }
   }
 
+  private async cleanupTempFile(filePath: unknown): Promise<void> {
+    if (typeof filePath === 'string' && filePath.length > 0) {
+      await fsp.unlink(filePath).catch(() => {});
+    }
+  }
+
   async upload(auth: AuthContext, projectId: string | undefined, file: UploadedFileLike): Promise<DocumentDomain> {
-    this.assertCanUpload(auth);
-    if (!file || typeof file.path !== 'string' || file.size <= 0) {
-      throw new DomainException(ErrorCode.DOCUMENT_EMPTY_FILE, HttpStatus.BAD_REQUEST, 'No file content received');
+    try {
+      this.assertCanUpload(auth);
+      if (!file || typeof file.path !== 'string' || file.size <= 0) {
+        throw new DomainException(ErrorCode.DOCUMENT_EMPTY_FILE, HttpStatus.BAD_REQUEST, 'No file content received');
+      }
+    } catch (err) {
+      await this.cleanupTempFile(file?.path);
+      throw err;
     }
 
     const stored = await this.storage.store(auth.tenantId, file.path);
@@ -73,7 +87,7 @@ export class DocumentsService {
   ): Promise<PaginatedResponse<DocumentDomain>> {
     const query: Record<string, unknown> = {};
     if (filter.projectId) query.projectId = filter.projectId;
-    if (filter.search) query.name = { $regex: filter.search, $options: 'i' } as unknown;
+    if (filter.search) query.name = { $regex: escapeRegExp(filter.search), $options: 'i' } as unknown;
     return this.documentRepo.find(auth.tenantId, query, options);
   }
 
@@ -95,7 +109,7 @@ export class DocumentsService {
   async remove(auth: AuthContext, id: string): Promise<void> {
     const document = await this.findById(auth, id);
     const isOwner = document.uploadedBy === auth.userId;
-    const isAdmin = auth.role === 'admin';
+    const isAdmin = isTenantAdmin(auth.role);
     if (!isOwner && !isAdmin) {
       throw new DomainException(ErrorCode.FORBIDDEN, HttpStatus.FORBIDDEN, 'Only the uploader or an admin can delete this document');
     }

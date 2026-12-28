@@ -36,7 +36,7 @@ export class EquipmentController {
   }
 
   @Post()
-  @Roles(Role.ADMIN, Role.FLEET_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.FLEET_MANAGER)
   @HttpCode(HttpStatus.CREATED)
   async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateEquipmentDto) {
     const equipment = await this.equipmentService.create(user, dto);
@@ -67,7 +67,7 @@ export class EquipmentController {
   }
 
   @Patch(':id')
-  @Roles(Role.ADMIN, Role.FLEET_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.FLEET_MANAGER)
   async update(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() dto: UpdateEquipmentDto) {
     const equipment = await this.equipmentService.update(user, id, dto);
     return { data: equipment };
@@ -132,7 +132,7 @@ export class EquipmentController {
   // --- Maintenance ---
 
   @Post(':id/maintenance')
-  @Roles(Role.ADMIN, Role.FLEET_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.FLEET_MANAGER)
   @HttpCode(HttpStatus.CREATED)
   async scheduleMaintenance(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() dto: CreateMaintenanceRecordDto) {
     const record = await this.equipmentService.scheduleMaintenance(user, id, dto);
@@ -140,7 +140,7 @@ export class EquipmentController {
   }
 
   @Patch(':id/maintenance/:maintenanceId')
-  @Roles(Role.ADMIN, Role.FLEET_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.FLEET_MANAGER)
   async updateMaintenance(
     @CurrentUser() user: AuthenticatedUser, 
     @Param('id') id: string, 
@@ -164,7 +164,7 @@ export class EquipmentController {
   }
 
   @Delete(':id/maintenance/:maintenanceId')
-  @Roles(Role.ADMIN, Role.FLEET_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.FLEET_MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteMaintenance(
     @CurrentUser() user: AuthenticatedUser,
@@ -177,7 +177,7 @@ export class EquipmentController {
   // --- Downtime ---
 
   @Post(':id/downtime')
-  @Roles(Role.ADMIN, Role.FLEET_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.FLEET_MANAGER)
   @HttpCode(HttpStatus.CREATED)
   async logDowntime(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() dto: CreateDowntimeLogDto) {
     const log = await this.equipmentService.logDowntime(user, id, dto);
@@ -197,7 +197,7 @@ export class EquipmentController {
   }
 
   @Delete(':id/downtime/:downtimeId')
-  @Roles(Role.ADMIN, Role.FLEET_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.FLEET_MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteDowntime(
     @CurrentUser() user: AuthenticatedUser,

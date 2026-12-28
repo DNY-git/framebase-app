@@ -51,10 +51,10 @@ export function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="account-screen flex min-h-screen items-center justify-center bg-background p-4">
         <div className="w-full max-w-sm text-center">
           <div className="mb-4 flex justify-center">
-            <Logo className="h-10 w-auto" />
+            <a href="/" aria-label="FrameBase home"><Logo /></a>
           </div>
           <h1 className="mb-2 text-2xl font-bold text-foreground">Invalid Link</h1>
           <p className="mb-6 text-sm text-foreground-muted">
@@ -72,11 +72,11 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="account-screen flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="mb-4 flex justify-center">
-            <Logo className="h-10 w-auto" />
+            <a href="/" aria-label="FrameBase home"><Logo /></a>
           </div>
           <h1 className="text-2xl font-bold text-foreground">Set New Password</h1>
           <p className="mt-1 text-sm text-foreground-muted">

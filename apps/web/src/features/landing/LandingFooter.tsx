@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
-import logoMark from '../../assets/landing/logo-landing.png';
+import { Link } from 'react-router-dom';
+import { Logo } from '../../shared/components/Logo';
 import { FOOTER_COLUMNS, MARQUEE_ITEMS } from './data';
 
 const WORD = ['F', 'r', 'a', 'm', 'e', 'B', 'a', 's', 'e', '.'];
@@ -32,38 +33,46 @@ export function LandingFooter() {
     return () => io.disconnect();
   }, []);
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollToTop = () => window.scrollTo({ top: 0 });
 
   return (
-    <footer data-purpose="main-footer" ref={footerRef} className="relative bg-white pt-16 pb-10 overflow-hidden">
+    <footer
+      data-purpose="main-footer"
+      ref={footerRef}
+      className="relative bg-white pt-16 pb-10 overflow-hidden"
+    >
       <div className="fb-topline" aria-hidden="true" />
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12">
           {/* Brand column */}
           <div className="col-span-2 fb-reveal" style={{ '--d': '0s' } as React.CSSProperties}>
-            <div className="flex items-center gap-2.5">
-              <img src={logoMark} alt="FrameBase Logo" className="w-7 h-7 object-contain" />
-              <span className="text-xl font-bold tracking-tight font-sans text-stone-900">FrameBase</span>
-            </div>
+            <a href="#top">
+              <Logo />
+            </a>
             <p className="mt-4 text-xs text-stone-500 max-w-xs leading-relaxed font-sans">
-              The operating system for modern jobsites, commercial developers, and general contractors. Eliminating cost
-              variance through continuous visibility.
+              One workspace for construction teams, from the site office to the field.
             </p>
-            <div className="mt-6 flex items-center gap-2 text-xs font-mono text-emerald-700">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              All Core Systems Operational
-            </div>
           </div>
           {/* Link columns */}
           {FOOTER_COLUMNS.map((col, i) => (
-            <div key={col.title} className="fb-reveal" style={{ '--d': `${[0.1, 0.18, 0.26][i]}s` } as React.CSSProperties}>
+            <div
+              key={col.title}
+              className="fb-reveal"
+              style={{ '--d': `${[0.1, 0.18, 0.26][i]}s` } as React.CSSProperties}
+            >
               <h4 className="text-xs uppercase font-mono tracking-wider text-stone-400 mb-4">{col.title}</h4>
               <ul className="space-y-2.5 text-xs text-stone-600">
-                {col.links.map((link) => (
+                {col.links.map(([link, href]) => (
                   <li key={link}>
-                    <a className="fb-link hover:text-stone-900 transition" href="#">
-                      {link}
-                    </a>
+                    {href.startsWith('#') ? (
+                      <a className="fb-link" href={href}>
+                        {link}
+                      </a>
+                    ) : (
+                      <Link className="fb-link" to={href}>
+                        {link}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -72,7 +81,10 @@ export function LandingFooter() {
         </div>
       </div>
       {/* Giant value marquee band */}
-      <div className="fb-big-band border-y border-stone-200 bg-stone-50 py-6 md:py-8 overflow-hidden" aria-hidden="true">
+      <div
+        className="fb-big-band border-y border-stone-200 bg-stone-50 py-6 md:py-8 overflow-hidden"
+        aria-hidden="true"
+      >
         <div className="fb-big-track">
           {[0, 1].map((g) => (
             <div className="fb-big-group" key={g}>
@@ -107,8 +119,13 @@ export function LandingFooter() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="pt-8 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400 font-mono">
           <p>&copy; {new Date().getFullYear()} FrameBase Inc. All rights reserved.</p>
-          <p>Engineered for reliability on the world's most demanding jobsites.</p>
-          <button id="fb-to-top" className="fb-top-btn" type="button" aria-label="Back to top" onClick={scrollToTop}>
+          <button
+            id="fb-to-top"
+            className="fb-top-btn"
+            type="button"
+            aria-label="Back to top"
+            onClick={scrollToTop}
+          >
             <svg
               className="w-4 h-4"
               fill="none"

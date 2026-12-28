@@ -7,7 +7,7 @@ import { Role } from '@constructtrack/types';
 export class MetricsController {
   constructor(private readonly metricsService: MetricsService) {}
 
-  @Roles(Role.ADMIN)
+  @Roles(Role.OWNER, Role.ADMIN)
   @Get()
   @Header('Content-Type', 'application/json')
   async index(): Promise<Record<string, unknown>> {

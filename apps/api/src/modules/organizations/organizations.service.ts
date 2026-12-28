@@ -119,9 +119,9 @@ export class OrganizationsService {
     name: string,
     meta: RequestMeta,
   ): Promise<AuthResult> {
-    const slug = this.slugify(name);
     let tenant;
     for (let attempt = 0; attempt < 5; attempt++) {
+      const slug = this.slugify(name);
       try {
         tenant = await this.tenantRepository.create({ name, slug });
         break;

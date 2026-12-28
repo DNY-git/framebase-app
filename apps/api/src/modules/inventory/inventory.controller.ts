@@ -21,7 +21,7 @@ export class InventoryController {
   // ====== Materials ======
 
   @Post('materials')
-  @Roles(Role.ADMIN, Role.PROCUREMENT, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROCUREMENT, Role.PROJECT_MANAGER)
   @HttpCode(HttpStatus.CREATED)
   async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateMaterialDto) {
     const material = await this.inventoryService.create(user, dto);
@@ -80,14 +80,14 @@ export class InventoryController {
   }
 
   @Patch('materials/:id')
-  @Roles(Role.ADMIN, Role.PROCUREMENT, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROCUREMENT, Role.PROJECT_MANAGER)
   async update(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() dto: UpdateMaterialDto) {
     const material = await this.inventoryService.update(user, id, dto);
     return { data: material };
   }
 
   @Patch('materials/:id/archive')
-  @Roles(Role.ADMIN, Role.PROCUREMENT)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROCUREMENT)
   async archive(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
     const material = await this.inventoryService.archive(user, id);
     return { data: material };
@@ -131,7 +131,7 @@ export class InventoryController {
   // ====== Deliveries ======
 
   @Post('deliveries')
-  @Roles(Role.ADMIN, Role.PROCUREMENT, Role.PROJECT_MANAGER)
+  @Roles(Role.OWNER, Role.ADMIN, Role.PROCUREMENT, Role.PROJECT_MANAGER)
   @HttpCode(HttpStatus.CREATED)
   async recordDelivery(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateDeliveryDto) {
     const result = await this.inventoryService.recordDelivery(
